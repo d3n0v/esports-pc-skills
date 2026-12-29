@@ -1,6 +1,6 @@
-# Esports PC Optimization Skills for ASUS ROG laptop (Windows 10/11)
+# Esports Optimization Skills for Windows 10/11 & ASUS ROG / TUF Laptops
 
-Набор инженерных агентных скиллов (для **Google Antigravity** и совместимых coding-агентов) для глубокой, безопасной и полностью обратимой диагностики и киберспортивной оптимизации игровых ПК и ноутбуков на Windows 10/11.
+Набор инженерных агентных скиллов (для **Google Antigravity** и совместимых coding-агентов) для глубокой, безопасной и полностью обратимой диагностики и киберспортивной оптимизации ноутбуков **ASUS ROG / ASUS TUF Gaming** и любых игровых ПК на **Windows 10/11** под соревновательные игры (*Dota 2, CS2, VALORANT, Apex Legends, Fortnite, PUBG, Call of Duty / Warzone, Overwatch 2, Deadlock* и др.).
 
 > **Принцип работы:** сначала полная read-only диагностика и замеры «ДО», затем бэкап + точка восстановления + 1-клик скрипт отката, затем точечные прозрачные настройки и верификация «ПОСЛЕ» (ETW / LatencyMon / live FPS). Никаких сторонних твик-паков, отключения Defender/Pagefile или вмешательства в античиты (VAC / Vanguard / EAC / BattlEye).
 
@@ -26,11 +26,15 @@
 
 | Скилл | Назначение |
 | :--- | :--- |
+| **[optimize-asus-rog-tuf](./skills/optimize-asus-rog-tuf/SKILL.md)** | **Универсальная оптимизация любого ноутбука ASUS ROG (Strix, SCAR, Zephyrus, Flow) и ASUS TUF Gaming (A14–A17, F15–F17) на Windows 10/11 под все киберспортивные игры.** Автоопределение шасси, MUX / Advanced Optimus / Optimus / AMD Advantage, обязательное предложение миграции **Armoury Crate → G-Helper** (с правом отказа), настройка SPL/PL и андервольта, разнос `Interrupt Affinity` под архитектуру CPU (`Single-CCX`, `Zen5+5c`, `Dragon Range Dual-CCD / X3D`, `Intel Hybrid P+E`), тюнинг Wi-Fi (`MediaTek`, `Realtek RTL8852*`, `Intel`) / LAN, NVIDIA DRS / AMD Adrenalin, профили игр и `drift check`. |
+| **[audit-asus-rog-tuf](./skills/audit-asus-rog-tuf/SKILL.md)** | Строго **read-only аудит любого ноутбука ASUS ROG / TUF Gaming** (8 блоков, отчёт `PASS / WARN / FAIL` без внесения изменений). |
 | **[optimize-windows-esports-pc](./skills/optimize-windows-esports-pc/SKILL.md)** | **Универсальный скилл для любого игрового ПК / ноутбука (AMD/Intel, NVIDIA/AMD).** Аудит ядра DPC/ISR (`NT Kernel Logger` + `LatencyMon`), разнос прерываний (`Interrupt Affinity`) по топологии CPU/PCIe/USB-мыши, официальные WHQL-драйверы из Microsoft Update Catalog, скрытые сетевые настройки, Windows 11 DWM/Borderless Window и таймеры, NVIDIA DRS, движок игры и VAC-safe предыгровой лаунчер. |
-| **[optimize-rog-g713rw-dota2](./skills/optimize-rog-g713rw-dota2/SKILL.md)** | Специализированная оптимизация **ASUS ROG Strix G17 (G713RW-LL108W)** (Ryzen 7 6800H + RTX 3070 Ti + MUX Ultimate + G-Helper + MT7922 / Realtek 2.5GbE) под Dota 2. |
-| **[audit-rog-g713rw-dota2](./skills/audit-rog-g713rw-dota2/SKILL.md)** | Строго **read-only аудит** ROG G713RW (7 блоков, отчёт `PASS / WARN / FAIL` без внесения изменений). |
+| **[optimize-rog-g713rw-dota2](./skills/optimize-rog-g713rw-dota2/SKILL.md)** | Эталонная специализированная оптимизация **ASUS ROG Strix G17 (G713RW-LL108W)** (Ryzen 7 6800H + RTX 3070 Ti + MUX Ultimate + G-Helper + MT7922 / Realtek 2.5GbE) под Dota 2. |
+| **[audit-rog-g713rw-dota2](./skills/audit-rog-g713rw-dota2/SKILL.md)** | Строго **read-only аудит** ROG G713RW под Dota 2 (8 блоков, отчёт `PASS / WARN / FAIL`). |
 
-### Вспомогательные скрипты и справочник (`optimize-windows-esports-pc`)
+### Вспомогательные скрипты и справочники
+- **[optimize-asus-rog-tuf/references/asus_rog_tuf_matrix.md](./skills/optimize-asus-rog-tuf/references/asus_rog_tuf_matrix.md)** — матрица шасси ROG (Strix, SCAR, Zephyrus, Flow) и TUF Gaming (жидкий металл vs паста/PTM7950, IPS/OLED/Mini-LED), поколений CPU AMD и Intel, 4 схем MUX/Optimus/Advantage, G-Helper vs Armoury Crate, чипов Wi-Fi (включая совместимость M.2 `CNVi` vs `PCIe`), отличий Windows 10 и Windows 11 и профилей всех основных киберспортивных игр / античитов (`VAC`, `Vanguard`, `FACEIT AC`, `EAC`, `BattlEye`, `RICOCHET`).
+- **[optimize-asus-rog-tuf/scripts/inspect_asus_rog_tuf.ps1](./skills/optimize-asus-rog-tuf/scripts/inspect_asus_rog_tuf.ps1)** — read-only диагностика платформы ASUS ROG/TUF: модель и класс шасси, режим MUX/Optimus, `G-Helper` (`config.json`, ловушка `aura_mode=AUDIO`, конфликт с Afterburner) vs службы `Armoury Crate / MyASUS / Nahimic`, чипсет сети, автообнаружение установленных киберспортивных игр и проверка `WHEA` / троттлинга прошивки.
 - **[references/deep_tuning_reference.md](./skills/optimize-windows-esports-pc/references/deep_tuning_reference.md)** — карты раскладки `Interrupt Affinity` под 4C/6C/8C Single-CCX, AMD Dual-CCD (X3D) и Intel Hybrid (P+E) с учётом рейтинга ядер CPPC, ловушки сетевых драйверов (MediaTek `3.6.x`, Realtek 2.5GbE), NVIDIA DRS, MSI Afterburner, Source 2, разбор отчётов LatencyMon, методика замеров A/B (PresentMon/CapFrameX + HWiNFO), андервольт CPU/GPU на ноутбуках, drift check и bufferbloat.
 - **[scripts/inspect_topology_and_irq.ps1](./skills/optimize-windows-esports-pc/scripts/inspect_topology_and_irq.ps1)** — локале-независимая диагностика CPU/CPPC, RAM/Pagefile, GPU/ReBAR, скрытых параметров схемы питания, MSI/Affinity PCIe-устройств, трассировка игровой мыши до точного контроллера USB xHCI и всех `AdvancedProperty` физических сетевых адаптеров.
 - **[scripts/analyze_dpc_etl.ps1](./skills/optimize-windows-esports-pc/scripts/analyze_dpc_etl.ps1)** — 12-секундный захват `NT Kernel Logger (0x64)` + `tracerpt.exe` + встроенный C#-анализатор точных `MaxDPC` / `MaxISR` по драйверам и по каждому `CPU 0..N`.
@@ -53,8 +57,9 @@ Copy-Item -Recurse -Force "$env:TEMP\esports-pc-skills\skills\*" "$env:USERPROFI
 
 ### Как использовать
 В новом чате с агентом просто напишите:
-- *«Проведи глубокую киберспортивную оптимизацию этого ПК по скиллу optimize-windows-esports-pc»*
-- или для ROG G713RW: *«Проведи read-only аудит ноутбука по скиллу audit-rog-g713rw-dota2»*
+- для любого ноутбука ASUS ROG или TUF: *«Оптимизируй мой ноутбук под киберспорт по скиллу optimize-asus-rog-tuf»* (или *«Проведи read-only аудит по скиллу audit-asus-rog-tuf»*)
+- для любого другого ПК / ноутбука: *«Проведи глубокую киберспортивную оптимизацию этого ПК по скиллу optimize-windows-esports-pc»*
+- для ROG Strix G17 G713RW под Dota 2: *«Проведи аудит / оптимизацию по скиллу audit-rog-g713rw-dota2 / optimize-rog-g713rw-dota2»*
 
 ---
 
