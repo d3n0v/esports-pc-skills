@@ -144,6 +144,26 @@ Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName=@('Microsoft-Wind
 **Критерии оценки:**
 - **Interrupt Affinity:** GPU (RTX 3070 Ti), Wi-Fi/LAN, Audio и USB-контроллер игровой мыши разнесены (`DevicePolicy = 4`) по разным свободным физическим ядрам (`Core 4..7`), при этом `Core 0..3` свободны от их ISR, NVMe не тронут (`Policy=5` multi-queue), а на `MSI=0` HDA аудио не форсирован `MSI=1` → `PASS`. Если всё по умолчанию бьёт в `CPU 0` → `WARN` (крупный резерв FPS в лейте и резкости мыши).
 - **DPC / ISR-задержки:** `Interrupt to process latency < 500 µs` (отлично `< 300 µs`), `Highest ISR < 100 µs`, сетевой драйвер `< 150 µs` → `PASS`; пики >1000 µs → `FAIL` (указать конкретный `.sys` драйвер).
+- **CPPC preferred cores:** топ-2 ядра по `Core Performance Order` (HWiNFO64) не заняты прерываниями GPU и мыши → `PASS`; если GPU/мышь сидят на самом быстром ядре → `WARN` (раздел 9 [deep_tuning_reference.md](../optimize-windows-esports-pc/references/deep_tuning_reference.md)). Без HWiNFO → `MANUAL CHECK`.
+
+---
+
+### Блок 8. Охлаждение, андервольт, стабильность и «слёт» настроек
+Проверь, не упирается ли ноутбук в температуру в лейте, стабилен ли андервольт и не откатились ли настройки после обновлений:
+```powershell
+# WHEA / неожиданные перезагрузки за 14 дней (признак слишком агрессивного Curve Optimizer / андервольта)
+Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-WHEA-Logger'; StartTime=(Get-Date).AddDays(-14)} -MaxEvents 30 -ErrorAction SilentlyContinue | Select-Object TimeCreated, Id, Message
+Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power'; Id=41; StartTime=(Get-Date).AddDays(-14)} -ErrorAction SilentlyContinue | Select-Object TimeCreated, Id
+# Настройки андервольта G-Helper (если установлен)
+Get-Content "$env:APPDATA\GHelper\config.json" -ErrorAction SilentlyContinue | Select-String -Pattern 'cpu_uv|igpu_uv|fan_profile|limit_'
+```
+- Если сохранён эталон `%USERPROFILE%\PC_Esports_Baseline.json` — запусти read-only [check_drift.ps1](../optimize-windows-esports-pc/scripts/check_drift.ps1) без параметров (НЕ с `-SaveBaseline` — аудит не перезаписывает эталон).
+- Температуры и троттлинг — `MANUAL CHECK`: попроси пользователя приложить CSV-лог HWiNFO64 за реплей/матч (или скриншот сенсоров с колонкой Maximum).
+
+**Критерии оценки:**
+- **Троттлинг:** нет флагов `Thermal Throttling (HTC)` / `PROCHOT`, CPU < Temp Limit, частота CPU на 40-й минуте не ниже чем на 5–7% от начала матча → `PASS`; иначе → `WARN` (андервольт, кривая вентиляторов, чистка от пыли, лимит FPS).
+- **Андервольт:** включён и нет `WHEA-Logger` / `Kernel-Power 41` за 14 дней → `PASS`; выключен → `INFO` (резерв частот/температур); есть WHEA-ошибки при включённом андервольте → `FAIL` (ослабить на шаг).
+- **Drift check:** `PASS: no drift` → `PASS`; есть `CHANGED`/`MISSING`/`NEW` → `WARN` с перечнем откатившихся пунктов; эталона нет → `INFO` (предложить сохранить после оптимизации).
 
 ---
 
@@ -162,6 +182,7 @@ Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName=@('Microsoft-Wind
    | Сеть (LAN / Wi-Fi, Advanced, логи) | ... | ... |
    | Настройки Dota 2 | ... | ... |
    | Ядро: DPC / ISR и Interrupt Affinity | ... | ... |
+   | Охлаждение, андервольт, drift check | ... | ... |
 3. **Что уже сделано правильно** (список `PASS`).
 4. **Что нужно исправить (приоритет: сначала `FAIL`, затем `WARN`)** — конкретно, без воды, с указанием, какой эффект это даст для 1% Low FPS, лейта, input lag или пинга.
 5. **Предложение следующего шага:** Спроси пользователя, хочет ли он, чтобы ты исправил найденные проблемы (с предварительным бэкапом, точкой восстановления и 1-клик откатом).
