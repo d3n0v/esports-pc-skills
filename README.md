@@ -1,4 +1,4 @@
-# Esports PC Optimization Skills (Windows 10/11)
+# Esports PC Optimization Skills for ASUS ROG laptop (Windows 10/11)
 
 Набор инженерных агентных скиллов (для **Google Antigravity** и совместимых coding-агентов) для глубокой, безопасной и полностью обратимой диагностики и киберспортивной оптимизации игровых ПК и ноутбуков на Windows 10/11.
 
