@@ -31,10 +31,11 @@
 | **[audit-rog-g713rw-dota2](./skills/audit-rog-g713rw-dota2/SKILL.md)** | Строго **read-only аудит** ROG G713RW (7 блоков, отчёт `PASS / WARN / FAIL` без внесения изменений). |
 
 ### Вспомогательные скрипты и справочник (`optimize-windows-esports-pc`)
-- **[references/deep_tuning_reference.md](./skills/optimize-windows-esports-pc/references/deep_tuning_reference.md)** — карты раскладки `Interrupt Affinity` под 4C/6C/8C Single-CCX, AMD Dual-CCD (X3D) и Intel Hybrid (P+E), ловушки сетевых драйверов (MediaTek `3.6.x`, Realtek 2.5GbE), NVIDIA DRS, MSI Afterburner, Source 2 и разбор отчётов LatencyMon.
+- **[references/deep_tuning_reference.md](./skills/optimize-windows-esports-pc/references/deep_tuning_reference.md)** — карты раскладки `Interrupt Affinity` под 4C/6C/8C Single-CCX, AMD Dual-CCD (X3D) и Intel Hybrid (P+E) с учётом рейтинга ядер CPPC, ловушки сетевых драйверов (MediaTek `3.6.x`, Realtek 2.5GbE), NVIDIA DRS, MSI Afterburner, Source 2, разбор отчётов LatencyMon, методика замеров A/B (PresentMon/CapFrameX + HWiNFO), андервольт CPU/GPU на ноутбуках, drift check и bufferbloat.
 - **[scripts/inspect_topology_and_irq.ps1](./skills/optimize-windows-esports-pc/scripts/inspect_topology_and_irq.ps1)** — локале-независимая диагностика CPU/CPPC, RAM/Pagefile, GPU/ReBAR, скрытых параметров схемы питания, MSI/Affinity PCIe-устройств, трассировка игровой мыши до точного контроллера USB xHCI и всех `AdvancedProperty` физических сетевых адаптеров.
 - **[scripts/analyze_dpc_etl.ps1](./skills/optimize-windows-esports-pc/scripts/analyze_dpc_etl.ps1)** — 12-секундный захват `NT Kernel Logger (0x64)` + `tracerpt.exe` + встроенный C#-анализатор точных `MaxDPC` / `MaxISR` по драйверам и по каждому `CPU 0..N`.
 - **[scripts/check_nvidia_drs.ps1](./skills/optimize-windows-esports-pc/scripts/check_nvidia_drs.ps1)** — чтение реальных настроек профиля NVIDIA DRS напрямую через `nvapi64.dll`.
+- **[scripts/check_drift.ps1](./skills/optimize-windows-esports-pc/scripts/check_drift.ps1)** — read-only «drift check»: сохраняет эталон настроек (драйверы, `AdvancedProperty` сети, `Affinity Policy`, схема питания, DWM/GameDVR, `bcdedit`) и после обновлений Windows/драйверов показывает, что слетело.
 
 ---
 

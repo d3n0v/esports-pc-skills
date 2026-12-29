@@ -63,6 +63,7 @@ description: >-
 4. **Проверка сети и конфигов целевой игры:**
    - Активный адаптер (LAN vs Wi-Fi), дата и версия драйвера, **полный список** `Get-NetAdapterAdvancedProperty`, `PnPCapabilities`, `RSC`, пинг до шлюза и внешнего узла.
    - Конфиги и параметры запуска целевой игры (для Source 2 / Dota 2 — `userdata\<id>\570\local\cfg\video.txt`, `machine_convars.vcfg`, `localconfig.vdf`).
+5. **Базовый замер FPS и температур «ДО» (методика A/B):** фиксированная сцена (реплей/демо), `PresentMon`/`CapFrameX` (Avg, 1% Low, 0.1% Low) + лог HWiNFO64 (частоты, `PPT`, троттлинг), 3 прогона, медиана → `AB_LOG.md`. Подробно — раздел 8 [deep_tuning_reference.md](./references/deep_tuning_reference.md).
 
 ---
 
@@ -70,7 +71,7 @@ description: >-
 
 Покажи пользователю структурированный отчёт (`PASS` / `WARN` / `FAIL`) и раздели предложения на две группы:
 1. **Безопасные правки с максимальным эффектом:**
-   - **Разнос прерываний (`Interrupt Affinity`):** раскладка GPU, USB-контроллера игровой мыши, сети (Wi-Fi/LAN) и аудио по отдельным свободным физическим ядрам (оставляя `Core 0` и первые рабочие ядра чистыми для ОС и главных потоков игры).
+   - **Разнос прерываний (`Interrupt Affinity`):** раскладка GPU, USB-контроллера игровой мыши, сети (Wi-Fi/LAN) и аудио по отдельным свободным физическим ядрам (оставляя `Core 0` и первые рабочие ядра чистыми для ОС и главных потоков игры) **с проверкой рейтинга ядер CPPC**: самые быстрые ядра не должны получать ISR GPU и мыши (раздел 9 справочника).
    - **Сетевые WHQL-драйверы и настройки адаптеров:** поиск официальных подписанных CAB-пакетов в Microsoft Update Catalog строго по точному `Hardware ID` (`PCI\VEN_...&SUBSYS_...`) + **обязательная повторная настройка после обновления** (отключение `LowPowerEnable`, `AMSDURx/Tx`, `UAPSDSupport`, `EEE`, `Green Ethernet`, `Power Saving Mode`, `RSC`, `WoL`, `PnPCapabilities=24`, `PreferredBand=5GHz`, `Roaming=Lowest`).
    - **Питание, частоты CPU и охлаждение:** проверка реальных частот CPU под нагрузкой (на ряде сборок Win11 `High Performance Plan` с `PROCTHROTTLEMIN=100%` и `CPMINCORES=100%` реально держит на 200–300 МГц выше, чем `Balanced + Best Performance` — доверять замерам, а не догмам!); на активной схеме обязательно выключить `ASPM`, `Wi-Fi Power Saving` и `USB Selective Suspend` (AC).
    - **Windows 11 Compositor & Timers:** `Game Mode=1`, `HAGS=2`, `SwapEffectUpgradeEnable=1`, `VRROptimizeEnable=1`, `EnableTransparency=0` (критично для Borderless Window), `GlobalTimerResolutionRequests=1`, очистка `bcdedit` от вредных таймерных флагов, отключение GameDVR/Captures/P2P обновлений, мышь `0/0/0`.
@@ -82,6 +83,8 @@ description: >-
    - Замена тяжёлого OEM-ПО на легковесные аналоги (например, Armoury Crate → G-Helper, Vantage → Lenovo Legion Toolkit).
    - Отключение `VBS / HVCI (Memory Integrity)` (+3–7% CPU FPS ценой снижения изоляции ядра).
    - Настройка андервольта GPU и отключение опроса датчиков `Power / Power %` в MSI Afterburner (устраняет пики `nvlddmkm.sys` и просадки 1% Low).
+   - Андервольт CPU (AMD Curve Optimizer) на ноутбуках — больше запаса буста в CPU-bound сценах (раздел 10 справочника).
+   - Запрет подмены драйверов через Windows Update (`ExcludeWUDriversInQualityUpdate = 1`) — если пользователь готов обновлять драйверы вручную.
 
 Дождись подтверждения пользователя перед внесением изменений.
 
@@ -111,5 +114,6 @@ description: >-
 1. Прогони повторно [analyze_dpc_etl.ps1](./scripts/analyze_dpc_etl.ps1) и/или попроси пользователя прогнать **LatencyMon** (2–5 минут во время реплея игры) и разбери сохранённый отчёт (`C:\Program Files\LatencyMon\LatMon.Report.*`):
    - Проверь, что нагрузка ISR/DPC ушла с `CPU 0` на назначенные физические ядра (а ядра под главные потоки игры имеют `0` ISR).
    - Проверь `Interrupt to process latency` (цель `< 300–500 µs`, среднее `< 15 µs`), `Highest ISR` (`< 100 µs`), сетевой DPC (`< 150 µs`).
-2. Проверь в живом матче/реплее: **0% потерь пакетов**, стабильные частоты CPU/GPU без троттлинга, рост FPS в тяжёлых сценах / лейте и 1% Low.
-3. Выдай итоговый отчёт **«До / После»** и напомни путь к папке бэкапа, точке восстановления и скрипту отката.
+2. Проверь в живом матче/реплее: **0% потерь пакетов**, стабильные частоты CPU/GPU без троттлинга, рост FPS в тяжёлых сценах / лейте и 1% Low (повтори замер A/B из Фазы 1 и запиши вклад каждого блока в `AB_LOG.md`).
+3. Сохрани эталон настроек: [check_drift.ps1](./scripts/check_drift.ps1) `-SaveBaseline` (от администратора). После обновлений Windows/драйверов запуск без параметров покажет, что слетело (раздел 11 справочника).
+4. Выдай итоговый отчёт **«До / После»** и напомни путь к папке бэкапа, точке восстановления, скрипту отката и эталону drift check.
