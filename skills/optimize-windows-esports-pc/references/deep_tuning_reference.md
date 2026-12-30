@@ -170,7 +170,8 @@
 
 - **AMD Ryzen Mobile (6000+):** Curve Optimizer all-core через G-Helper (ASUS) или инструменты производителя. Старт `-10`, шаг `-5`, типично стабильно `-15…-25` (сильно зависит от экземпляра).
 - **Intel 12th–14th Gen Mobile:** на большинстве ноутбуков андервольт заблокирован (Plundervolt mitigation) — вместо него использовать лимиты PL1/PL2 и кривые вентиляторов.
-- **NVIDIA GPU:** кривая VF в MSI Afterburner (`Ctrl+F`), фиксация частоты на точке напряжения (для RTX 3070 Ti Laptop ориентир `~1650–1750 МГц @ 775–825 мВ`).
+- **NVIDIA GPU:** кривая VF в MSI Afterburner (`Ctrl+F`), фиксация частоты на точке напряжения (для RTX 3070 Ti Laptop ориентир `~1665–1680 МГц @ 800 мВ` для тихого/киберспортивного Профиля 1 и `~1830–1875 МГц @ 868–900 мВ` для GPU-упорного Turbo Профиля 2).
+  - **2 частые ошибки при рисовании кривой VF:** (1) не задирай левую часть (`700–760 мВ`) на `+200+ МГц` выше стока — поднимай всю стоковую кривую целиком через `Shift`, иначе возможны вылеты драйвера в лёгкой нагрузке/Alt-Tab; (2) проверь правый хвост на **`1075–1081 мВ`** — если там остался подъём хотя бы на `+15 МГц` выше полки, GPU Boost будет прыгать с `800 мВ` сразу на `1081 мВ`, полностью ломая андервольт!
 - **Проверка стабильности:** CPU — Cinebench R23 (10 мин) + OCCT CPU (20 мин) + простой/лёгкая нагрузка (нестабильность CO часто всплывает именно в простое); GPU — 3DMark Time Spy Stress Test (≥ 97%). Журнал System: никаких `WHEA-Logger ID 18/19`, `Kernel-Power 41`.
 - **Откат:** при любых вылетах/BSOD/WHEA — шаг назад; зафиксировать финальные значения в `AB_LOG.md`.
 
@@ -190,4 +191,28 @@
 - Джиттер и «резиновый» пинг часто возникают не в ПК, а в очередях роутера/провайдера, когда кто-то в сети качает или смотрит видео.
 - Тест: Waveform Bufferbloat Test (или аналог). Оценка ниже `A` или прирост задержки под нагрузкой > 30 мс → включить на роутере SQM / Smart Queue / Adaptive QoS (`fq_codel` / `cake`) с лимитом ~90% от реальной скорости канала.
 - Это делает пользователь в интерфейсе роутера; агент только рекомендует и помогает интерпретировать результат.
+
+---
+
+## 13. Безопасная ревизия служб, Планировщика задач и фонового ПО
+
+80% лишнего фона на Windows 10/11 создают **не системные службы ОС**, а сторонние апдейтеры, телеметрия и «Связь с телефоном». Любую чистку делать **строго после бэкапа исходных состояний** (`Services_Before.json`, `Tasks_Before.json`, `.reg`) и с генерацией 1-клик скрипта отката (`rollback_services_tasks.ps1`).
+
+- **Безопасно отключать (с согласия пользователя, если функции не нужны):**
+  - **Службы:** `DiagTrack` (телеметрия), `WMPNetworkSvc` (DLNA Windows Media Player), `MapsBroker` (оффлайн-карты) → `Disabled`; `Spooler` (если нет принтера) → `Manual`; опционально `SysMain` (Superfetch, на 16 ГБ ОЗУ + NVMe — проверять A/B).
+  - **Задачи телеметрии Windows в Планировщике:** `Application Experience\Microsoft Compatibility Appraiser*` + `MareBackup` (`compattelrunner.exe`), `Customer Experience Improvement Program\Consolidator` + `UsbCeip`, `Feedback\Siuf\DmClient*`, `Maps\MapsToastTask`, рекламные задачи `\SoftLanding\*`.
+  - **Сторонние апдейтеры и метрики в Планировщике:** `GoogleUserPEH\RunPlatformExperienceHelper_*` (запускается даже при разблокировке экрана `OnUnlock`!), `CorelUpdateHelper*`, `AppleSoftwareUpdate`, `ZoomUpdateTask*`, `Office Performance Monitor` / `Office Feature Updates*` (Word/Excel продолжают работать), `NvDriverUpdateCheckDaily` / `NVIDIA App SelfUpdate` (если включён `ExcludeWUDrivers=1` и драйверы обновляются вручную).
+  - **CrossDevice / «Связь с телефоном» (~150–200 МБ RAM в фоне):** если телефон не привязан к ПК — `HKCU\Software\Microsoft\Windows\CurrentVersion\Mobility` (`CrossDeviceEnabled=0`, `OptedIn=0`, `PhoneLinkEnabled=0`), `HKCU\Software\Microsoft\Windows\CurrentVersion\CDP` (`CdpSessionUserAuthzPolicy=0`, `RomeSdkChannelUserAuthzPolicy=0`, `EnableRemoteLaunchToast=0`) и политика `HKLM\SOFTWARE\Policies\Microsoft\Windows\System` (`EnableMmx=0`, `EnableCdp=0`).
+- **ЖЁСТКИЙ ЧЁРНЫЙ СПИСОК — НЕ ОТКЛЮЧАТЬ:**
+  - Безопасность и сеть: `WinDefend`, `MDCoreSvc`, `WdNisSvc`, `mpssvc` (Firewall), `BFE`, `wuauserv`, `WlanSvc`, `EventLog`, `PlugPlay`.
+  - Видео и звук: `NVDisplay.ContainerLocalSystem`, `RtkAudioUniversalService`, `DolbyDAXAPI` (на ASUS часто завязан на SmartAMP динамиков), `AMD External Events Utility` (нужен для работы **AMD FreeSync**!), `AmdPpkgSvc`.
+  - Пользовательское ПО и античиты: `GHelper`, `MSIAfterburner`, `PC_Esports_DriftCheck`, VPN/`zapret`, `Xbox/GamingServices` (если нужен Store/Game Pass).
+
+---
+
+## 14. Комфортный баланс: FreeSync/VRR, GPU-упорный Turbo и единый звук
+
+- **Встроенный AMD FreeSync Premium на ноутбуках ASUS ROG 2022 (напр. G713RW):** матрица не имеет аппаратного G-SYNC, поэтому в режиме `Ultimate` VRR на встроенном экране не работает. Если приоритет — максимальная визуальная плавность, а не последние 5–10% пикового FPS: переключить GPU Mode в `Standard` (или `Optimized` для автоусыпления dGPU от батареи) → включить **`AMD FreeSync Premium`** в *AMD Software → ⚙ Настройки → Дисплей* (выключить `Vari-Bright` и `Radeon Boost`) + ограничить кадры на `~235 FPS` (ниже 240 Гц) с `NVIDIA Reflex` (при желании `V-Sync = Вкл` — учесть, что в NVIDIA DRS профиль игры не должен иметь `Force Off`!).
+- **GPU-упорный профиль `Turbo` на ноутбуке с общими теплотрубками:** неограниченный `SPL 150W` на CPU отбирает у дискретной RTX `+25W Dynamic Boost` и перегревает СО. Для тяжёлых AAA-игр ограничить CPU на **`SPL 35–40 W / sPPT 45–50 W / fPPT 55–60 W`**, `gpu_boost = +25 W` (максимум), `gpu_temp = 87 °C`, кулер GPU на `100%` к `82 °C` и `gpu_core/gpu_memory = 0/0` (чтобы не сбрасывать кривую андервольта MSI Afterburner).
+- **Единый формат звука (`48000 Гц`):** свести все активные устройства воспроизведения и записи на `48000 Гц` (родной стандарт игр и Discord — ноль ресемплинга). На проводных наушниках `24 бит / 48000 Гц`; на встроенных динамиках с SmartAMP, микрофонных массивах и Bluetooth-гарнитурах сначала проверять поддержку `24-bit` через WASAPI (`IAudioClient::IsFormatSupported`) и не форсировать 24-бит туда, где драйвер жёстко поддерживает только `16 бит / 48000 Гц`.
 

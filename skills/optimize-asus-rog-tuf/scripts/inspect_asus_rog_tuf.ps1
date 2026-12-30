@@ -89,9 +89,24 @@ $hasIGPU = [bool]($gpus | Where-Object { $_.Name -match 'Intel.*Graphics|Intel.*
 $hasNV   = [bool]($gpus | Where-Object { $_.Name -match 'NVIDIA' -and $_.Status -eq 'OK' })
 $hasAMDd = [bool]($gpus | Where-Object { $_.Name -match 'Radeon RX' -and $_.Status -eq 'OK' })
 
-$muxState = if ($hasNV -and -not $hasIGPU) { 'dGPU-Only (MUX Ultimate / NVIDIA GPU Only active) -> OPTIMAL' }
-            elseif ($hasAMDd -and -not $hasIGPU) { 'dGPU-Only (AMD SmartAccess Graphics / MUX Ultimate active) -> OPTIMAL' }
-            elseif (($hasNV -or $hasAMDd) -and $hasIGPU) { 'Hybrid / Optimus active (both iGPU and dGPU enabled - switch to Ultimate/dGPU-Only for max 1% Low FPS, or use direct dGPU USB-C/HDMI external monitor on MUX-less 2020-2021 models)' }
+# Trace active monitor parent GPU so laptops keeping iGPU enumerated in Ultimate mode are detected accurately
+$panelParents = @()
+Get-PnpDevice -Class Monitor -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'OK' } | ForEach-Object {
+    $pId = (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName 'DEVPKEY_Device_Parent' -ErrorAction SilentlyContinue).Data
+    if ($pId) {
+        $pDev = Get-PnpDevice -InstanceId $pId -ErrorAction SilentlyContinue
+        if ($pDev) {
+            $panelParents += $pDev.FriendlyName
+            Write-Output "Display Route   : $($_.FriendlyName) -> $($pDev.FriendlyName)"
+        }
+    }
+}
+$panelOnDGPU = [bool]($panelParents | Where-Object { $_ -match 'NVIDIA|Radeon RX' })
+$panelOnIGPU = [bool]($panelParents | Where-Object { $_ -match 'Intel.*Graphics|Intel.*Arc|AMD Radeon\(TM\) Graphics|Radeon [678]\d0M' })
+
+$muxState = if (($hasNV -and -not $hasIGPU) -or ($hasNV -and $panelOnDGPU -and -not $panelOnIGPU)) { 'dGPU-Only (MUX Ultimate / NVIDIA GPU Only active) -> OPTIMAL' }
+            elseif (($hasAMDd -and -not $hasIGPU) -or ($hasAMDd -and $panelOnDGPU -and -not $panelOnIGPU)) { 'dGPU-Only (AMD SmartAccess Graphics / MUX Ultimate active) -> OPTIMAL' }
+            elseif (($hasNV -or $hasAMDd) -and ($hasIGPU -or $panelOnIGPU)) { 'Hybrid / Optimus active (internal panel routed via iGPU - switch to Ultimate/dGPU-Only for max 1% Low FPS, or keep Standard/Optimized if using internal AMD FreeSync Premium on 2022 ROG panels)' }
             else { 'iGPU-Only / Eco Mode active (dGPU disabled or asleep!)' }
 Write-Output "MUX / Routing   : $muxState"
 if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
@@ -104,7 +119,10 @@ $ghProc = Get-Process -Name 'GHelper' -ErrorAction SilentlyContinue
 $ghCfgPath = Join-Path $env:APPDATA 'GHelper\config.json'
 $acAppx = Get-AppxPackage -Name '*ArmouryCrate*' -ErrorAction SilentlyContinue
 $acDir  = (Test-Path 'C:\Program Files\ASUS\ARMOURY CRATE Service') -or (Test-Path 'C:\Program Files (x86)\ASUS\ArmouryDevice')
-$acSvc  = Get-Service -Name 'ArmouryCrate*' -ErrorAction SilentlyContinue
+# Ignore disabled ArmouryCrateControlInterface hardware driver stub when G-Helper is cleanly installed
+$acSvc  = Get-Service -Name 'ArmouryCrate*' -ErrorAction SilentlyContinue | Where-Object {
+    $_.Name -ne 'ArmouryCrateControlInterface' -or $_.Status -eq 'Running' -or $_.StartType -ne 'Disabled'
+}
 $acInstalled = [bool]($acAppx -or $acDir -or $acSvc)
 
 Write-Output "G-Helper Running      : $([bool]$ghProc) | ConfigExists: $(Test-Path $ghCfgPath)"

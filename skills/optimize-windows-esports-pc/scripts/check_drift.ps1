@@ -60,6 +60,7 @@ foreach ($n in $nics) {
     if ($rsc) { Add-Item "NIC.$($n.InterfaceDescription).RSC" ("IPv4={0};IPv6={1}" -f $rsc.IPv4Enabled, $rsc.IPv6Enabled) }
     $pm = Get-NetAdapterPowerManagement -Name $n.Name
     if ($pm) { Add-Item "NIC.$($n.InterfaceDescription).AllowTurnOff" $pm.AllowComputerToTurnOffDevice }
+    else     { Add-Item "NIC.$($n.InterfaceDescription).AllowTurnOff" 'n/a (run as admin)' }
 }
 
 # --- 3. Interrupt affinity / MSI on present PCI devices ---

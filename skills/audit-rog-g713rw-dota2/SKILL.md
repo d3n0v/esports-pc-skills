@@ -102,7 +102,7 @@ Get-Process -Name "*GHelper*","*Afterburner*","*RTSS*" -ErrorAction SilentlyCont
 - **G-Helper вместо Armoury Crate:** Запущен `GHelper`, сервисы Armoury Crate отсутствуют, в `config.json` `performance_1` (AC) = игровой профиль, `performance_0` (Battery) = тихий/эко, `aura_mode` ≠ `AUDIO` (иначе постоянный WASAPI loopback!) → `PASS`.
 - **MSI Afterburner (если используется для андервольта):** В G-Helper смещения GPU Core/Mem = `0 / 0` (нет конфликта кривой VF), а в мониторинге Afterburner отключены `Power` / `Power %` → `PASS`, иначе → `WARN`.
 - **Armoury Crate + Aura/Lighting сервисы:** Запущены в фоне → `WARN` (частый источник фоновых пиков и DPC-задержек).
-- **Тяжёлые фоновые процессы:** Отсутствуют лишние оверлеи, торренты, агрессивные антивирусы, браузеры с десятками вкладок / раздутый `steamwebhelper` → `PASS`, иначе → `WARN`.
+- **Тяжёлые фоновые процессы, службы и Планировщик:** Отсутствуют лишние оверлеи, торренты, раздутый `steamwebhelper`, `CrossDeviceService`, телеметрия (`DiagTrack` / `compattelrunner`) и сторонние фоновые апдейтеры (`GoogleUserPEH`, `Corel`, `Apple`, `Office Feature Updates`) → `PASS`, иначе → `WARN` (см. белый/чёрный список раздела 13 [deep_tuning_reference.md](../optimize-windows-esports-pc/references/deep_tuning_reference.md)).
 
 ---
 

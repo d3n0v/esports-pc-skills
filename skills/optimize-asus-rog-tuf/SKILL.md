@@ -87,7 +87,8 @@ description: >-
    - **Профиль драйвера GPU (точечно на `.exe` игр) и конфиги выбранных киберспортивных игр** (раздел 7 [asus_rog_tuf_matrix.md](./references/asus_rog_tuf_matrix.md)).
 3. **Опциональные правки с компромиссами (только после явного «да»):**
    - Пошаговый **андервольт CPU** (`Curve Optimizer` на поддерживаемых Ryzen / `BIOS Offset` на Intel HX) и **андервольт GPU** (кривая VF в MSI Afterburner + обнуление GPU-оффсетов в G-Helper + отключение датчиков `Power` в Afterburner).
-   - Отключение фоновых аудио-надстроек `Sonic Studio / Sonic Radar / Nahimic` (если не используются).
+   - Отключение фоновых аудио-надстроек `Sonic Studio / Sonic Radar / Nahimic` (если не используются; `DolbyDAXAPI` и `AMD External Events Utility` НЕ отключать!).
+   - Безопасная чистка лишних служб (`DiagTrack`, `WMPNetworkSvc`, `MapsBroker`, `Spooler → Manual`, опц. `SysMain`), задач телеметрии/сторонних апдейтеров в Планировщике и `CrossDevice` с бэкапом и 1-клик откатом (раздел 13 [deep_tuning_reference.md](../optimize-windows-esports-pc/references/deep_tuning_reference.md)).
    - Отключение `VBS / HVCI` — **предлагать ТОЛЬКО если пользователь НЕ играет в игры с Riot Vanguard / FACEIT AC**, требующими HVCI!
    - Запрет автоподмены проверенных драйверов через Windows Update (`ExcludeWUDriversInQualityUpdate = 1`).
    - Предыгровой античит-безопасный лаунчер.

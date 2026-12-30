@@ -160,6 +160,7 @@ Get-Volume C | Select-Object DriveLetter, SizeRemaining, Size
   - Проверить память: перед запуском Dota 2 на 16 ГБ ОЗУ желательно иметь >9–10 ГБ свободной RAM.
   - **Steam:** Библиотека → режим низкой производительности = ВКЛ; Интерфейс → аппаратное ускорение веб-представлений = ВЫКЛ; **Запись игр (Game Recording) = ВЫКЛ** (фоновая запись клипов нагружает NVENC и диск). **Discord:** аппаратное ускорение и оверлей — ВЫКЛ.
   - **Microsoft Defender:** не отключать и не добавлять исключения без согласия; достаточно перенести время запланированной проверки на неигровое время (`Set-MpPreference -ScanScheduleTime`) — она даёт реальные просадки, если стартует посреди матча.
+  - **Ревизия служб, Планировщика задач и CrossDevice:** с согласия пользователя и после бэкапа безопасно отключить `DiagTrack`, `WMPNetworkSvc`, `MapsBroker`, `Spooler → Manual`, опц. `SysMain`, телеметрию (`compattelrunner`, `CEIP`, `Feedback`, `SoftLanding`), сторонние апдейтеры (`GoogleUserPEH`, `Corel`, `Apple`, `Zoom`, `Office Feature/Perf`) и `CrossDevice` (`Mobility`/`CDP`, `EnableMmx/EnableCdp = 0`). **НЕ трогать** `WinDefend`, `RtkAudioUniversalService`, `DolbyDAXAPI` (SmartAMP) и `AMD External Events Utility` (FreeSync) — полный белый/чёрный список в разделе 13 [deep_tuning_reference.md](../optimize-windows-esports-pc/references/deep_tuning_reference.md).
   - Пауза OneDrive / облачной синхронизации и торрентов на время игры (можно через предигровой лаунчер).
   - При желании создать **VAC-safe предыгровой лаунчер** (закрывает тяжёлые браузеры/фон, проверяет БП/свободную RAM/план питания, НЕ трогает `Discord`, `Steam`, `GHelper`, VPN, `MSIAfterburner`/`RTSS`).
 - **Периферия:**
@@ -176,10 +177,11 @@ Get-Volume C | Select-Object DriveLetter, SizeRemaining, Size
 - **Потоковая оптимизация (Threaded Optimization):** Вкл.
 - **Фильтрация текстур — качество:** Высокая производительность (или Производительность).
 - **Размер кэша шейдеров (глобально):** 10 ГБ или Без ограничений.
-- **G-SYNC / Adaptive-Sync (при MUX = Ultimate):**
-  - Если нужен максимально плавный кадр без разрывов: G-SYNC **ВКЛ** + V-Sync **ВКЛ** в панели NVIDIA + V-Sync **ВЫКЛ** в игре + NVIDIA Reflex **ВКЛ** + лимит `fps_max 235` (ниже 240 Гц).
-  - Если приоритет — абсолютный минимум задержки (киберспортивный вариант): V-Sync **ВЫКЛ** везде + NVIDIA Reflex **ВКЛ + Boost** + `fps_max 0` (или `240`, если важны температуры).
-  - **Ноутбучный нюанс:** в ранней игре и меню `fps_max 0` даёт 300–400+ FPS, которые сверх 240 Гц не видны, но разогревают общие теплотрубки CPU/GPU и снижают запас буста к лейту. Если по HWiNFO видно упор в Temp Limit к 30–40 минуте — предпочти `fps_max 237` (G-SYNC) или `fps_max 240` и сравни 1% Low в лейте по методике A/B.
+- **G-SYNC / AMD FreeSync Premium (важный аппаратный нюанс G713RW 2022):**
+  - Встроенная матрица `BOE0A69` (`60–240 Гц`) не имеет сертификации NVIDIA G-SYNC для встроенного eDP-экрана: в режиме **`Ultimate`** G-SYNC доступен только на **внешнем мониторе** через задний USB-C DisplayPort. Для **AMD FreeSync Premium** на встроенном экране нужен режим **`Standard` / `Optimized`** (через Radeon 680M → *AMD Software → ⚙ Настройки → Дисплей → AMD FreeSync Premium = Вкл*, выключить `Vari-Bright` и `Radeon Boost`) + лимит `235 FPS` (и при желании `V-Sync = Вкл` — убедиться, что в NVIDIA DRS не стоит `Force Off`!).
+  - Если приоритет — абсолютный минимум задержки и максимум пикового FPS в `Ultimate`: V-Sync **ВЫКЛ** везде + NVIDIA Reflex **ВКЛ + Boost** + `fps_max 0` (или `237–240`, если важны температуры).
+  - **Ноутбучный нюанс:** в ранней игре и меню `fps_max 0` даёт 300–400+ FPS, которые сверх 240 Гц не видны, но разогревают общие теплотрубки CPU/GPU и снижают запас буста к лейту. Если по HWiNFO видно упор в Temp Limit к 30–40 минуте — предпочти `fps_max 235–240` и сравни 1% Low в лейте по методике A/B.
+  - Для **GPU-упорного профиля `Turbo`** (AAA-игры): ограничить CPU `SPL 35W / sPPT 45W / fPPT 55W` + `gpu_boost = +25W` + `gpu_temp = 87 °C` (подробнее — раздел 14 [deep_tuning_reference.md](../optimize-windows-esports-pc/references/deep_tuning_reference.md)).
 
 #### 3.5. Сеть (минимум пинга, джиттера и 0% потери пакетов)
 - Настоятельно рекомендовать **Ethernet (2.5GbE)** для рейтинговых игр.

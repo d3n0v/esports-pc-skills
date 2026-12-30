@@ -57,7 +57,7 @@ description: >-
 **Критерии оценки:**
 - **G-Helper вместо Armoury Crate:** Работает `GHelper.exe` + драйвер `ASUS System Control Interface v3 = OK`, службы `Armoury Crate / Aura / MyASUS` остановлены/удалены, в `config.json`: `aura_mode ≠ AUDIO`, `charge_limit = 60–80`, при запущенном `MSI Afterburner` оффсеты `gpu_core/gpu_memory = 0/0` → `PASS`.
 - **Обнаружен Armoury Crate:** Статус **`WARN`** — в отчёте **обязательно предложи** безопасное удаление через официальный `Armoury Crate Uninstall Tool` и переход на **G-Helper** (с правом пользователя отказаться и оставить Armoury Crate).
-- **Службы `Nahimic / Sonic Studio / Sonic Radar` и тяжёлый фон:** Запущены лишние оверлеи, запись клипов Steam, тяжёлые браузеры или `NahimicService` → `WARN`.
+- **Службы `Nahimic / Sonic Studio / Sonic Radar`, сторонние апдейтеры и тяжёлый фон:** Запущены лишние оверлеи, запись клипов Steam, `NahimicService`, `CrossDeviceService`, телеметрия (`DiagTrack` / `compattelrunner`) или апдейтеры (`GoogleUserPEH`, `Corel`, `Apple`, `Office Feature Updates`) → `WARN` (см. белый/чёрный список раздела 13 [deep_tuning_reference.md](../optimize-windows-esports-pc/references/deep_tuning_reference.md)).
 
 ### Блок 5. Сеть (MediaTek / Realtek / Intel Wi-Fi и Ethernet)
 **Критерии оценки:**
